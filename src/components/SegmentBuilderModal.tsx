@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { SchemaSelector } from "@/components/SchemaSelector";
 import { SelectedSchemasList } from "@/components/SelectedSchemasList";
-import { toast } from "sonner";
 import { Schema, SchemaOption } from "@/types/schema";
+import { useToast } from "@/hooks/use-toast";
 
 interface SegmentBuilderModalProps {
   open: boolean;
@@ -18,6 +18,7 @@ export function SegmentBuilderModal({ open, onOpenChange }: SegmentBuilderModalP
   const [selectedSchemas, setSelectedSchemas] = useState<Schema[]>([]);
   const [currentSelection, setCurrentSelection] = useState<SchemaOption | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
 
   const handleAddSchema = () => {
     if (currentSelection) {
@@ -38,12 +39,20 @@ export function SegmentBuilderModal({ open, onOpenChange }: SegmentBuilderModalP
 
   const handleSaveSegment = async () => {
     if (!segmentName.trim()) {
-      toast.error("Please enter a segment name");
+      toast({
+        title: "Error",
+        description: "Please enter a segment name",
+        variant: "destructive",
+      });
       return;
     }
 
     if (selectedSchemas.length === 0) {
-      toast.error("Please add at least one schema");
+      toast({
+        title: "Error",
+        description: "Please add at least one schema",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -59,7 +68,7 @@ export function SegmentBuilderModal({ open, onOpenChange }: SegmentBuilderModalP
 
     try {
       // Using webhook.site for testing - replace with your actual webhook URL
-      const webhookUrl = "https://webhook.site/unique-url-here";
+      const webhookUrl = "/api/webhook";
       
       const response = await fetch(webhookUrl, {
         method: "POST",
@@ -70,7 +79,10 @@ export function SegmentBuilderModal({ open, onOpenChange }: SegmentBuilderModalP
       });
 
       if (response.ok) {
-        toast.success("Segment saved successfully!");
+        toast({
+          title: "Success",
+          description: "Segment saved successfully!",
+        });
         console.log("Sent data:", payload);
         
         // Reset form
@@ -79,11 +91,18 @@ export function SegmentBuilderModal({ open, onOpenChange }: SegmentBuilderModalP
         setCurrentSelection(null);
         onOpenChange(false);
       } else {
-        toast.error("Failed to save segment");
+        toast({
+          title: "Error",
+          description: "Failed to save segment",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error("Error saving segment:", error);
-      toast.success("Data prepared (check console for payload)");
+      toast({
+        title: "Data Prepared (Offline)",
+        description: "Check the browser console for the payload.",
+      });
       console.log("Prepared data:", payload);
     } finally {
       setIsSaving(false);
@@ -102,6 +121,9 @@ export function SegmentBuilderModal({ open, onOpenChange }: SegmentBuilderModalP
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">Saving Segment</DialogTitle>
+          <DialogDescription>
+            To save your segment, you need to add the schemas to build the query.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
@@ -113,9 +135,6 @@ export function SegmentBuilderModal({ open, onOpenChange }: SegmentBuilderModalP
               value={segmentName}
               onChange={(e) => setSegmentName(e.target.value)}
             />
-            <p className="text-sm text-muted-foreground">
-              To save your segment, you need to add the schemas to build the query
-            </p>
           </div>
 
           <div className="space-y-4">

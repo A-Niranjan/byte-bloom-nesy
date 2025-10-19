@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SegmentBuilderModal } from "@/components/SegmentBuilderModal";
+import { Toaster } from "@/components/ui/toaster";
 
 const Index = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -22,6 +23,7 @@ const Index = () => {
         open={isModalOpen} 
         onOpenChange={setIsModalOpen} 
       />
+      <Toaster />
     </div>
   );
 };
